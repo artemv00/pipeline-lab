@@ -44,6 +44,7 @@ jobs:
             type=sha,format=long
             type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=run-${{ github.run_id }},priority=50
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -63,7 +64,7 @@ jobs:
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/artemv00/pipeline-lab:sha-${{ github.sha }}
+          image-ref: ghcr.io/artemv00/pipeline-lab:run-${{ github.run_id }}
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
@@ -99,12 +100,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull image
-        run: docker pull ghcr.io/artemv00/pipeline-lab:sha-${{ github.sha }}
+        run: docker pull ghcr.io/artemv00/pipeline-lab:run-${{ github.run_id }}
 
       - name: Run container
         run: |
           docker run -d --name smoke-app -p 8000:8000 \
-            ghcr.io/artemv00/pipeline-lab:sha-${{ github.sha }}
+            ghcr.io/artemv00/pipeline-lab:run-${{ github.run_id }}
 
       - name: Smoke health check
         run: |
